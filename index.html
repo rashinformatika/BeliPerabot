@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeliPerabot | Perabot Estetik untuk Rumah Impian Anda</title>
+    
+    <!-- Fonts: Poppins & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#fdf6f0',
+                        cream: '#f5ebe0',
+                        lightbrown: '#c8a27a',
+                        darkbrown: '#5a3e2b',
+                        accentbrown: '#8b5e3c',
+                    },
+                    fontFamily: {
+                        poppins: ['Poppins', 'sans-serif'],
+                        montserrat: ['Montserrat', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 1s ease-out',
+                        'slide-up': 'slideUp 0.8s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fdf6f0; }
+        ::-webkit-scrollbar-thumb { background: #c8a27a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5e3c; }
+        
+        /* Utility for realistic product image blending */
+        .product-image { mix-blend-mode: multiply; }
+        
+        /* Hide number input spinners */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    </style>
+</head>
+<body class="bg-background text-darkbrown font-poppins antialiased min-h-screen flex flex-col">
+
+    <!-- Sticky Navbar -->
+    <nav id="navbar" class="fixed w-full top-0 z-50 bg-background/90 backdrop-blur-md transition-all duration-300 border-b border-cream">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 cursor-pointer" onclick="navigate('home')">
+                    <h1 class="font-montserrat font-bold text-2xl tracking-wide text-darkbrown">Beli<span class="text-accentbrown">Perabot</span>.</h1>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#" onclick="navigate('home')" class="text-darkbrown hover:text-accentbrown font-medium transition">Beranda</a>
+                    <a href="#produk-section" onclick="navigate('home')" class="text-darkbrown hover:text-accentbrown font-medium transition">Produk</a>
+                    <a href="#tentang-section" onclick="navigate('home')" class="text-darkbrown hover:text-accentbrown font-medium transition">Tentang Kami</a>
+                    <a href="#kontak-section" onclick="navigate('home')" class="text-darkbrown hover:text-accentbrown font-medium transition">Kontak</a>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <!-- Auth Buttons (Dynamic) -->
+                    <div id="nav-auth-container" class="flex items-center space-x-4">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <!-- Cart Icon -->
+                    <button onclick="requireAuth(() => navigate('cart'))" class="relative text-darkbrown hover:text-accentbrown transition transform hover:scale-110">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                        <span id="cart-badge" class="absolute -top-2 -right-2 bg-accentbrown text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center opacity-0 transition-opacity">0</span>
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center space-x-4">
+                    <button onclick="requireAuth(() => navigate('cart'))" class="relative text-darkbrown">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                        <span id="mobile-cart-badge" class="absolute -top-2 -right-2 bg-accentbrown text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center opacity-0">0</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="text-darkbrown focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-background border-b border-cream pb-4 px-4 shadow-lg absolute w-full">
+            <div class="flex flex-col space-y-4 pt-4">
+                <a href="#" onclick="navigate('home'); toggleMobileMenu()" class="text-darkbrown font-medium">Beranda</a>
+                <a href="#produk-section" onclick="navigate('home'); toggleMobileMenu()" class="text-darkbrown font-medium">Produk</a>
+                <a href="#tentang-section" onclick="navigate('home'); toggleMobileMenu()" class="text-darkbrown font-medium">Tentang Kami</a>
+                <a href="#kontak-section" onclick="navigate('home'); toggleMobileMenu()" class="text-darkbrown font-medium">Kontak</a>
+                <div id="mobile-auth-container" class="flex flex-col space-y-3 pt-4 border-t border-cream">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow pt-20">
+        
+        <!-- ================= VIEW: HOME ================= -->
+        <div id="view-home" class="block animate-fade-in">
+            <!-- Hero Section -->
+            <section class="relative bg-cream overflow-hidden">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center min-h-[80vh] py-12 md:py-0">
+                    <div class="md:w-1/2 z-10 animate-slide-up">
+                        <h2 class="font-montserrat text-4xl md:text-6xl font-bold leading-tight mb-6 text-darkbrown">
+                            Perabot Estetik untuk Rumah Impian Anda
+                        </h2>
+                        <p class="text-lg text-accentbrown mb-8 max-w-md">
+                            Hadirkan suasana hangat, nyaman, dan minimalis ala Skandinavia ke dalam setiap sudut ruangan Anda dengan koleksi premium kami.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <button onclick="document.getElementById('produk-section').scrollIntoView({behavior: 'smooth'})" class="bg-darkbrown text-white px-8 py-3 rounded-full font-medium hover:bg-accentbrown transition shadow-lg hover:shadow-xl transform hover:-translate-y-1">Belanja Sekarang</button>
+                            <button onclick="document.getElementById('produk-section').scrollIntoView({behavior: 'smooth'})" class="bg-transparent border-2 border-darkbrown text-darkbrown px-8 py-3 rounded-full font-medium hover:bg-darkbrown hover:text-white transition">Lihat Produk</button>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 mt-12 md:mt-0 relative w-full h-[400px] md:h-[600px] animate-fade-in">
+                        <img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Scandinavian Living Room" class="absolute inset-0 w-full h-full object-cover rounded-2xl shadow-2xl">
+                        <!-- Decorative element -->
+                        <div class="absolute -bottom-6 -left-6 w-24 h-24 bg-lightbrown rounded-full opacity-50 blur-xl"></div>
+                        <div class="absolute -top-6 -right-6 w-32 h-32 bg-accentbrown rounded-full opacity-30 blur-2xl"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Product Section -->
+            <section id="produk-section" class="py-20 bg-background">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12 animate-slide-up">
+                        <h2 class="font-montserrat text-3xl font-bold text-darkbrown mb-4">Koleksi Produk Kami</h2>
+                        <div class="h-1 w-20 bg-accentbrown mx-auto rounded-full mb-8"></div>
+                        
+                        <!-- Search Bar -->
+                        <div class="max-w-md mx-auto relative">
+                            <input type="text" id="search-input" placeholder="Cari perabot (cth: Sofa, Meja)..." class="w-full bg-white border border-cream rounded-full px-6 py-3 pl-12 focus:outline-none focus:border-lightbrown focus:ring-1 focus:ring-lightbrown shadow-sm transition">
+                            <i class="fa-solid fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-lightbrown"></i>
+                        </div>
+                    </div>
+
+                    <!-- Filter Categories -->
+                    <div class="flex flex-wrap justify-center gap-3 mb-10" id="category-filters">
+                        <button class="cat-btn active bg-darkbrown text-white px-5 py-2 rounded-full text-sm font-medium transition" onclick="filterCategory('Semua', this)">Semua</button>
+                        <button class="cat-btn bg-white text-darkbrown border border-cream px-5 py-2 rounded-full text-sm font-medium hover:bg-cream transition" onclick="filterCategory('Sofa', this)">Sofa</button>
+                        <button class="cat-btn bg-white text-darkbrown border border-cream px-5 py-2 rounded-full text-sm font-medium hover:bg-cream transition" onclick="filterCategory('Kursi', this)">Kursi</button>
+                        <button class="cat-btn bg-white text-darkbrown border border-cream px-5 py-2 rounded-full text-sm font-medium hover:bg-cream transition" onclick="filterCategory('Meja', this)">Meja</button>
+                        <button class="cat-btn bg-white text-darkbrown border border-cream px-5 py-2 rounded-full text-sm font-medium hover:bg-cream transition" onclick="filterCategory('Lampu', this)">Lampu</button>
+                        <button class="cat-btn bg-white text-darkbrown border border-cream px-5 py-2 rounded-full text-sm font-medium hover:bg-cream transition" onclick="filterCategory('Lemari', this)">Lemari & Rak</button>
+                    </div>
+
+                    <!-- Products Grid -->
+                    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        <!-- Products will be injected here by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section id="tentang-section" class="py-20 bg-white">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-12">
+                    <div class="md:w-1/2 relative">
+                        <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Scandinavian Design Concept" class="rounded-2xl shadow-xl w-full h-[500px] object-cover">
+                    </div>
+                    <div class="md:w-1/2">
+                        <h2 class="font-montserrat text-3xl font-bold text-darkbrown mb-6">Filosofi Desain Kami</h2>
+                        <p class="text-accentbrown mb-4 leading-relaxed">
+                            Di <strong>BeliPerabot</strong>, kami mengusung konsep furnitur Skandinavia yang mengutamakan fungsi tanpa mengorbankan estetika. Kami percaya bahwa rumah adalah tempat di mana kehangatan dan kenyamanan harus berpadu dengan sempurna.
+                        </p>
+                        <p class="text-accentbrown mb-6 leading-relaxed">
+                            Setiap produk kami dirancang dengan pendekatan minimalis, menggunakan material kayu berkualitas premium dengan palet warna natural yang memberikan kesan luas, bersih, dan elegan. Ciptakan inspirasi rumah modern Anda bersama kami.
+                        </p>
+                        <ul class="space-y-3">
+                            <li class="flex items-center text-darkbrown"><i class="fa-solid fa-check text-accentbrown mr-3"></i> Desain Minimalis & Estetik</li>
+                            <li class="flex items-center text-darkbrown"><i class="fa-solid fa-check text-accentbrown mr-3"></i> Material Premium Berkualitas</li>
+                            <li class="flex items-center text-darkbrown"><i class="fa-solid fa-check text-accentbrown mr-3"></i> Fungsionalitas Maksimal</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Testimonial Section -->
+            <section class="py-20 bg-cream">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 class="font-montserrat text-3xl font-bold text-darkbrown mb-4">Apa Kata Mereka?</h2>
+                    <div class="h-1 w-20 bg-accentbrown mx-auto rounded-full mb-12"></div>
+                    
+                    <div class="relative max-w-3xl mx-auto">
+                        <div id="testimonial-slider" class="overflow-hidden relative h-64">
+                            <!-- Testimonial 1 -->
+                            <div class="testi-slide absolute inset-0 transition-opacity duration-1000 opacity-100">
+                                <div class="bg-white p-8 rounded-2xl shadow-md">
+                                    <div class="flex justify-center mb-4 text-lightbrown">
+                                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                    </div>
+                                    <p class="text-accentbrown italic mb-6">"Desainnya sangat elegan dan modern. Sofa Nordik yang saya beli sangat nyaman dan langsung merubah suasana ruang tamu saya menjadi lebih hangat."</p>
+                                    <div class="flex items-center justify-center gap-4">
+                                        <div class="w-12 h-12 bg-lightbrown rounded-full flex items-center justify-center text-white font-bold">AR</div>
+                                        <div class="text-left">
+                                            <h4 class="font-bold text-darkbrown">Anisa Rahma</h4>
+                                            <p class="text-sm text-accentbrown">Pelanggan Setia</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Testimonial 2 -->
+                            <div class="testi-slide absolute inset-0 transition-opacity duration-1000 opacity-0 pointer-events-none">
+                                <div class="bg-white p-8 rounded-2xl shadow-md">
+                                    <div class="flex justify-center mb-4 text-lightbrown">
+                                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                    </div>
+                                    <p class="text-accentbrown italic mb-6">"Kualitas mejanya luar biasa! Pengiriman cepat dan dirakit dengan rapi. Sangat cocok dengan tema rumah minimalis saya."</p>
+                                    <div class="flex items-center justify-center gap-4">
+                                        <div class="w-12 h-12 bg-darkbrown rounded-full flex items-center justify-center text-white font-bold">BW</div>
+                                        <div class="text-left">
+                                            <h4 class="font-bold text-darkbrown">Bima Wijaya</h4>
+                                            <p class="text-sm text-accentbrown">Arsitek</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Map Section -->
+            <section id="kontak-section" class="py-20 bg-background">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 class="font-montserrat text-3xl font-bold text-darkbrown mb-4">Kunjungi Toko Kami</h2>
+                    <p class="text-accentbrown mb-8">Lihat dan rasakan langsung kualitas perabot kami.</p>
+                    <div class="rounded-2xl overflow-hidden shadow-lg h-[400px] border border-cream">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.8834047466185!2d110.39572627476566!3d-7.802196677443187!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a576ed3a1005b%3A0xc34ccab33dc2d2a4!2sSMA%20Negeri%208%20Yogyakarta!5e0!3m2!1sid!2sid!4v1716300000000!5m2!1sid!2sid" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= VIEW: CART ================= -->
+        <div id="view-cart" class="hidden animate-fade-in py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[70vh]">
+            <h2 class="font-montserrat text-3xl font-bold text-darkbrown mb-8 border-b border-cream pb-4">Keranjang Belanja</h2>
+            
+            <div id="cart-content" class="flex flex-col lg:flex-row gap-8">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+
+        <!-- ================= VIEW: CHECKOUT ================= -->
+        <div id="view-checkout" class="hidden animate-fade-in py-12 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[70vh]">
+            <h2 class="font-montserrat text-3xl font-bold text-darkbrown mb-8 border-b border-cream pb-4">Checkout</h2>
+            
+            <div class="bg-white p-8 rounded-2xl shadow-sm border border-cream">
+                <form id="checkout-form" onsubmit="handleCheckout(event)">
+                    <div class="mb-6">
+                        <label class="block text-darkbrown font-medium mb-2">Nama Lengkap</label>
+                        <input type="text" id="checkout-name" required class="w-full border border-cream rounded-lg px-4 py-3 focus:outline-none focus:border-accentbrown focus:ring-1 focus:ring-accentbrown">
+                    </div>
+                    <div class="mb-8">
+                        <label class="block text-darkbrown font-medium mb-2">Alamat Lengkap Pengiriman</label>
+                        <textarea id="checkout-address" required rows="3" class="w-full border border-cream rounded-lg px-4 py-3 focus:outline-none focus:border-accentbrown focus:ring-1 focus:ring-accentbrown"></textarea>
+                    </div>
+
+                    <div class="bg-background p-6 rounded-xl mb-8">
+                        <h3 class="font-bold text-darkbrown mb-4 border-b border-cream pb-2">Ringkasan Pesanan</h3>
+                        <div id="checkout-summary-items" class="space-y-3 mb-4 max-h-40 overflow-y-auto">
+                            <!-- Injected by JS -->
+                        </div>
+                        <div class="flex justify-between items-center pt-4 border-t border-cream font-bold text-lg text-darkbrown">
+                            <span>Total Pembayaran:</span>
+                            <span id="checkout-total-price">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button type="button" onclick="navigate('cart')" class="w-1/3 bg-transparent border border-darkbrown text-darkbrown py-3 rounded-lg font-medium hover:bg-cream transition">Kembali</button>
+                        <button type="submit" class="w-2/3 bg-accentbrown text-white py-3 rounded-lg font-bold hover:bg-darkbrown transition shadow-md">Beli Sekarang</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================= VIEW: LOGIN ================= -->
+        <div id="view-login" class="hidden animate-fade-in flex items-center justify-center min-h-[70vh] py-12 px-4">
+            <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md border border-cream">
+                <div class="text-center mb-8">
+                    <h2 class="font-montserrat text-3xl font-bold text-darkbrown">Selamat Datang</h2>
+                    <p class="text-accentbrown mt-2">Masuk ke akun Anda untuk melanjutkan</p>
+                </div>
+                <form onsubmit="handleLogin(event)">
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium text-darkbrown mb-1">Email / Nama Pengguna</label>
+                        <input type="text" id="login-identifier" required class="w-full border border-cream rounded-lg px-4 py-3 focus:outline-none focus:border-accentbrown">
+                    </div>
+                    <div class="mb-5">
+                        <label class="block text-sm font-medium text-darkbrown mb-1">Kata Sandi</label>
+                        <input type="password" id="login-password" required class="w-full border border-cream rounded-lg px-4 py-3 focus:outline-none focus:border-accentbrown">
+                    </div>
+                    <div class="flex items-center justify-between mb-8 text-sm">
+                        <label class="flex items-center text-darkbrown cursor-pointer">
+                            <input type="checkbox" class="mr-2 rounded text-accentbrown focus:ring-accentbrown"> Ingat Saya
+                        </label>
+                        <a href="#" onclick="showCustomAlert('Fitur lupa sandi sedang dalam pengembangan.')" class="text-accentbrown hover:underline">Lupa Kata Sandi?</a>
+                    </div>
+                    <button type="submit" class="w-full bg-darkbrown text-white py-3 rounded-lg font-bold hover:bg-accentbrown transition shadow-md">Masuk</button>
+                </form>
+                <div class="mt-6 text-center text-sm text-darkbrown">
+                    Belum punya akun? <a href="#" onclick="navigate('register')" class="text-accentbrown font-bold hover:underline">Daftar sekarang</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VIEW: REGISTER ================= -->
+        <div id="view-register" class="hidden animate-fade-in flex items-center justify-center min-h-[70vh] py-12 px-4">
+            <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md border border-cream">
+                <div class="text-center mb-8">
+                    <h2 class="font-montserrat text-3xl font-bold text-darkbrown">Buat Akun</h2>
+                    <p class="text-accentbrown mt-2">Bergabunglah dengan BeliPerabot</p>
+                </div>
+                <form onsubmit="handleRegister(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-darkbrown mb-1">Nama Pengguna</label>
+                        <input type="text" id="reg-name" required class="w-full border border-cream rounded-lg px-4 py-2.5 focus:outline-none focus:border-accentbrown">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-darkbrown mb-1">Email</label>
+                        <input type="email" id="reg-email" required class="w-full border border-cream rounded-lg px-4 py-2.5 focus:outline-none focus:border-accentbrown">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-darkbrown mb-1">Kata Sandi</label>
+                        <input type="password" id="reg-password" required minlength="6" class="w-full border border-cream rounded-lg px-4 py-2.5 focus:outline-none focus:border-accentbrown">
+                    </div>
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-darkbrown mb-1">Konfirmasi Kata Sandi</label>
+                        <input type="password" id="reg-confirm" required minlength="6" class="w-full border border-cream rounded-lg px-4 py-2.5 focus:outline-none focus:border-accentbrown">
+                    </div>
+                    <button type="submit" class="w-full bg-accentbrown text-white py-3 rounded-lg font-bold hover:bg-darkbrown transition shadow-md">Daftar</button>
+                </form>
+                <div class="mt-6 text-center text-sm text-darkbrown">
+                    Sudah punya akun? <a href="#" onclick="navigate('login')" class="text-accentbrown font-bold hover:underline">Masuk di sini</a>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-darkbrown text-cream pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 border-b border-accentbrown pb-12 mb-8">
+                <div>
+                    <h3 class="font-montserrat font-bold text-2xl mb-6 text-white">Beli<span class="text-lightbrown">Perabot</span>.</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed max-w-xs">Menyediakan furnitur bernuansa Skandinavia berkualitas tinggi untuk menciptakan harmoni dan kehangatan di rumah Anda.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-6 text-white">Tautan Cepat</h4>
+                    <ul class="space-y-3 text-sm text-gray-300">
+                        <li><a href="#" onclick="navigate('home')" class="hover:text-lightbrown transition">Beranda</a></li>
+                        <li><a href="#produk-section" onclick="navigate('home')" class="hover:text-lightbrown transition">Produk</a></li>
+                        <li><a href="#tentang-section" onclick="navigate('home')" class="hover:text-lightbrown transition">Tentang Kami</a></li>
+                        <li><a href="#" onclick="requireAuth(() => navigate('cart'))" class="hover:text-lightbrown transition">Keranjang</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-lg mb-6 text-white">Hubungi Kami</h4>
+                    <ul class="space-y-4 text-sm text-gray-300">
+                        <li class="flex items-start">
+                            <i class="fa-solid fa-location-dot mt-1 mr-3 text-lightbrown"></i>
+                            <span>Jl. Kenari No.8, Semaki, Kec. Umbulharjo, Kota Yogyakarta, Daerah Istimewa Yogyakarta 55166 (SMA Negeri 8 Yogyakarta)</span>
+                        </li>
+                        <li>
+                            <a href="https://wa.me/6285642063085" target="_blank" class="flex items-center hover:text-lightbrown transition">
+                                <i class="fa-solid fa-phone mr-3 text-lightbrown"></i> 085642063085
+                            </a>
+                        </li>
+                        <li>
+                            <a href="mailto:customer@beliperabot.com" class="flex items-center hover:text-lightbrown transition">
+                                <i class="fa-solid fa-envelope mr-3 text-lightbrown"></i> customer@beliperabot.com
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="flex items-center hover:text-lightbrown transition">
+                                <i class="fa-brands fa-instagram mr-3 text-lightbrown text-lg"></i> @beliperabot.id
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="text-center text-sm text-gray-400">
+                <p>&copy; 2026 BeliPerabot. Hak Cipta Dilindungi.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Modal Overlay -->
+    <div id="custom-modal" class="fixed inset-0 bg-darkbrown/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md transform scale-95 transition-transform duration-300 overflow-hidden" id="modal-content">
+            <div class="p-6 text-center">
+                <div class="w-16 h-16 bg-cream rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i id="modal-icon" class="fa-solid fa-bell text-2xl text-accentbrown"></i>
+                </div>
+                <h3 class="font-montserrat font-bold text-xl text-darkbrown mb-2" id="modal-title">Pemberitahuan</h3>
+                <p class="text-accentbrown mb-8" id="modal-message">Message here</p>
+                <button id="modal-btn" class="w-full bg-accentbrown text-white py-3 rounded-xl font-medium hover:bg-darkbrown transition">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Javascript Logic -->
+    <script>
+        // --- 1. DATA ---
+        // Realistic furniture data with white-background focused Unsplash images
+        const products = [
+            { id: 1, name: 'Sofa Nordik Abu', category: 'Sofa', price: 3500000, img: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 2, name: 'Sofa Krem Minimalis', category: 'Sofa', price: 4200000, img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 3, name: 'Kursi Makan Kayu', category: 'Kursi', price: 850000, img: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 4, name: 'Kursi Santai Lounge', category: 'Kursi', price: 1250000, img: 'https://images.unsplash.com/photo-1592078615290-033ee584e267?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 5, name: 'Meja Kopi Bundar', category: 'Meja', price: 1100000, img: 'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 6, name: 'Meja Kerja Minimalis', category: 'Meja', price: 1950000, img: 'https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 7, name: 'Lampu Lantai Estetik', category: 'Lampu', price: 750000, img: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 8, name: 'Lampu Gantung', category: 'Lampu', price: 550000, img: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 9, name: 'Lemari Pakaian Kayu', category: 'Lemari', price: 4800000, img: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 10, name: 'Rak Buku Terbuka', category: 'Lemari', price: 1450000, img: 'https://images.unsplash.com/photo-1594026112284-02bb6f3352fe?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 11, name: 'Laci Serbaguna', category: 'Lemari', price: 1650000, img: 'https://images.unsplash.com/photo-1595514535312-32b71ab2eb8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+            { id: 12, name: 'Sofa Kain 3 Dudukan', category: 'Sofa', price: 5500000, img: 'https://images.unsplash.com/photo-1550254478-ead40cc54513?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' }
+        ];
+
+        // --- 2. STATE MANAGEMENT ---
+        let currentUser = JSON.parse(localStorage.getItem('bp_user')) || null;
+        let usersDB = JSON.parse(localStorage.getItem('bp_users_db')) || [];
+        let cart = JSON.parse(localStorage.getItem('bp_cart')) || [];
+
+        // --- 3. UTILITIES ---
+        const formatIDR = (number) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        };
+
+        const getProductById = (id) => products.find(p => p.id === parseInt(id));
+
+        // Custom Alert System
+        let modalCallback = null;
+        const showCustomAlert = (message, title = 'Pemberitahuan', type = 'info', callback = null) => {
+            const modal = document.getElementById('custom-modal');
+            const content = document.getElementById('modal-content');
+            const icon = document.getElementById('modal-icon');
+            
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            modalCallback = callback;
+            
+            if(type === 'success') {
+                icon.className = 'fa-solid fa-check text-2xl text-green-600';
+                icon.parentElement.className = 'w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4';
+            } else if (type === 'error') {
+                icon.className = 'fa-solid fa-triangle-exclamation text-2xl text-red-600';
+                icon.parentElement.className = 'w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4';
+            } else {
+                icon.className = 'fa-solid fa-bell text-2xl text-accentbrown';
+                icon.parentElement.className = 'w-16 h-16 bg-cream rounded-full flex items-center justify-center mx-auto mb-4';
+            }
+
+            modal.classList.remove('hidden');
+            // Trigger reflow
+            void modal.offsetWidth;
+            modal.classList.remove('opacity-0');
+            content.classList.remove('scale-95');
+        };
+
+        document.getElementById('modal-btn').addEventListener('click', () => {
+            const modal = document.getElementById('custom-modal');
+            const content = document.getElementById('modal-content');
+            
+            modal.classList.add('opacity-0');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                if(modalCallback) modalCallback();
+            }, 300);
+        });
+
+        // Navigation (SPA Routing)
+        const navigate = (viewId) => {
+            const views = ['home', 'cart', 'checkout', 'login', 'register'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                document.getElementById(`view-${v}`).classList.remove('block');
+            });
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            document.getElementById(`view-${viewId}`).classList.add('block');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            if (viewId === 'cart') renderCart();
+            if (viewId === 'checkout') renderCheckout();
+        };
+
+        const toggleMobileMenu = () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        };
+        document.getElementById('mobile-menu-btn').addEventListener('click', toggleMobileMenu);
+
+        // --- 4. AUTHENTICATION LOGIC ---
+        const updateAuthUI = () => {
+            const navContainer = document.getElementById('nav-auth-container');
+            const mobileContainer = document.getElementById('mobile-auth-container');
+            
+            if (currentUser) {
+                const loggedInHtml = `
+                    <span class="text-sm font-medium text-darkbrown mr-2">Halo, ${currentUser.name}</span>
+                    <button onclick="handleLogout()" class="text-sm border border-darkbrown text-darkbrown px-4 py-1.5 rounded-full hover:bg-darkbrown hover:text-white transition">Logout</button>
+                `;
+                const mobileHtml = `
+                    <span class="text-sm font-medium text-darkbrown">Halo, ${currentUser.name}</span>
+                    <button onclick="handleLogout(); toggleMobileMenu()" class="w-full text-left text-sm text-red-600 font-medium py-2">Logout</button>
+                `;
+                navContainer.innerHTML = loggedInHtml;
+                mobileContainer.innerHTML = mobileHtml;
+            } else {
+                const loggedOutHtml = `
+                    <button onclick="navigate('register')" class="text-sm font-medium text-darkbrown hover:text-accentbrown transition">DAFTAR</button>
+                    <button onclick="navigate('login')" class="bg-darkbrown text-white text-sm px-5 py-2 rounded-full font-medium hover:bg-accentbrown transition">MASUK</button>
+                `;
+                const mobileHtml = `
+                    <button onclick="navigate('register'); toggleMobileMenu()" class="w-full text-left text-sm font-medium text-darkbrown py-2">DAFTAR</button>
+                    <button onclick="navigate('login'); toggleMobileMenu()" class="w-full text-center bg-darkbrown text-white text-sm py-2 rounded-lg font-medium">MASUK</button>
+                `;
+                navContainer.innerHTML = loggedOutHtml;
+                mobileContainer.innerHTML = mobileHtml;
+            }
+            updateCartBadge();
+        };
+
+        const requireAuth = (actionCallback) => {
+            if (!currentUser) {
+                showCustomAlert("Silakan masuk terlebih dahulu untuk melanjutkan pembelian.", "Akses Ditolak", "error", () => {
+                    navigate('login');
+                });
+            } else {
+                actionCallback();
+            }
+        };
+
+        const handleRegister = (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+
+            if (!email.includes('@')) {
+                showCustomAlert("Format email tidak valid (harus mengandung '@').", "Error", "error");
+                return;
+            }
+            if (password !== confirm) {
+                showCustomAlert("Kata sandi tidak cocok.", "Error", "error");
+                return;
+            }
+            
+            const existingUser = usersDB.find(u => u.email === email);
+            if (existingUser) {
+                showCustomAlert("Email sudah digunakan. Silakan gunakan email lain atau masuk.", "Error", "error");
+                return;
+            }
+
+            const newUser = { name, email, password };
+            usersDB.push(newUser);
+            localStorage.setItem('bp_users_db', JSON.stringify(usersDB));
+            
+            showCustomAlert("Pendaftaran berhasil! Silakan masuk.", "Berhasil", "success", () => {
+                navigate('login');
+                document.getElementById('reg-name').value = '';
+                document.getElementById('reg-email').value = '';
+                document.getElementById('reg-password').value = '';
+                document.getElementById('reg-confirm').value = '';
+            });
+        };
+
+        const handleLogin = (e) => {
+            e.preventDefault();
+            const identifier = document.getElementById('login-identifier').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            const user = usersDB.find(u => (u.email === identifier || u.name === identifier) && u.password === password);
+            
+            if (user) {
+                currentUser = { name: user.name, email: user.email };
+                localStorage.setItem('bp_user', JSON.stringify(currentUser));
+                updateAuthUI();
+                showCustomAlert(`Selamat datang di BeliPerabot, ${user.name}!`, "Berhasil Masuk", "success", () => {
+                    navigate('home');
+                });
+                document.getElementById('login-identifier').value = '';
+                document.getElementById('login-password').value = '';
+            } else {
+                showCustomAlert("Email/Nama Pengguna atau Kata Sandi salah.", "Error", "error");
+            }
+        };
+
+        const handleLogout = () => {
+            currentUser = null;
+            localStorage.removeItem('bp_user');
+            updateAuthUI();
+            navigate('home');
+        };
+
+        // --- 5. PRODUCT LOGIC ---
+        let currentFilter = 'Semua';
+        
+        const updateCardQty = (id, change) => {
+            const qtySpan = document.getElementById(`qty-${id}`);
+            let current = parseInt(qtySpan.innerText);
+            let newVal = current + change;
+            if (newVal < 1) newVal = 1;
+            qtySpan.innerText = newVal;
+        };
+
+        const renderProducts = (prodArray) => {
+            const grid = document.getElementById('product-grid');
+            if(prodArray.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-accentbrown">Produk tidak ditemukan.</div>`;
+                return;
+            }
+            
+            grid.innerHTML = prodArray.map(p => `
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group border border-cream">
+                    <div class="h-64 overflow-hidden bg-white flex items-center justify-center p-6 relative">
+                        <!-- Simulated realistic studio lighting via CSS mix-blend-mode -->
+                        <img src="${p.img}" alt="${p.name}" class="w-full h-full object-contain product-image group-hover:scale-110 transition-transform duration-500">
+                    </div>
+                    <div class="p-6">
+                        <div class="text-xs text-accentbrown font-bold uppercase tracking-wider mb-1">${p.category}</div>
+                        <h3 class="font-montserrat font-semibold text-lg text-darkbrown truncate">${p.name}</h3>
+                        <p class="text-darkbrown font-bold mt-2 text-xl">${formatIDR(p.price)}</p>
+                        
+                        <div class="mt-5 mb-4 flex items-center">
+                            <span class="text-sm text-accentbrown mr-3">Kuantitas:</span>
+                            <div class="flex items-center border border-cream rounded-lg overflow-hidden bg-background">
+                                <button class="w-8 h-8 flex items-center justify-center hover:bg-lightbrown hover:text-white text-darkbrown transition" onclick="updateCardQty(${p.id}, -1)">
+                                    <i class="fa-solid fa-minus text-xs"></i>
+                                </button>
+                                <span id="qty-${p.id}" class="w-10 text-center font-medium text-sm">1</span>
+                                <button class="w-8 h-8 flex items-center justify-center hover:bg-lightbrown hover:text-white text-darkbrown transition" onclick="updateCardQty(${p.id}, 1)">
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <button class="flex-1 bg-white border-2 border-darkbrown text-darkbrown py-2.5 rounded-xl text-sm font-bold hover:bg-darkbrown hover:text-white transition flex justify-center items-center gap-2" onclick="addToCart(${p.id})">
+                                <i class="fa-solid fa-cart-plus"></i>
+                            </button>
+                            <button class="flex-[3] bg-accentbrown text-white py-2.5 rounded-xl text-sm font-bold hover:bg-darkbrown transition" onclick="buyNow(${p.id})">
+                                Beli
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const filterCategory = (category, btnElement) => {
+            currentFilter = category;
+            
+            // Update active button styles
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-darkbrown', 'text-white');
+                btn.classList.add('bg-white', 'text-darkbrown');
+            });
+            if(btnElement) {
+                btnElement.classList.remove('bg-white', 'text-darkbrown');
+                btnElement.classList.add('bg-darkbrown', 'text-white');
+            }
+
+            // Perform filtering
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            let filtered = products;
+            if(category !== 'Semua') {
+                filtered = filtered.filter(p => p.category === category || (category === 'Lemari' && p.category === 'Lemari'));
+            }
+            if(searchTerm) {
+                filtered = filtered.filter(p => p.name.toLowerCase().includes(searchTerm));
+            }
+            renderProducts(filtered);
+        };
+
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            const activeBtn = Array.from(document.querySelectorAll('.cat-btn')).find(b => b.classList.contains('bg-darkbrown'));
+            filterCategory(currentFilter, activeBtn);
+        });
+
+        // --- 6. CART SYSTEM ---
+        const updateCartBadge = () => {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const badges = ['cart-badge', 'mobile-cart-badge'];
+            
+            badges.forEach(id => {
+                const badge = document.getElementById(id);
+                if (badge) {
+                    badge.textContent = totalItems;
+                    if (totalItems > 0 && currentUser) {
+                        badge.classList.remove('opacity-0');
+                    } else {
+                        badge.classList.add('opacity-0');
+                    }
+                }
+            });
+        };
+
+        const saveCart = () => {
+            localStorage.setItem('bp_cart', JSON.stringify(cart));
+            updateCartBadge();
+        };
+
+        const addToCart = (productId) => {
+            requireAuth(() => {
+                const qtySpan = document.getElementById(`qty-${productId}`);
+                const qty = parseInt(qtySpan.innerText);
+                
+                const existing = cart.find(item => item.productId === productId);
+                if (existing) {
+                    existing.qty += qty;
+                } else {
+                    cart.push({ productId, qty });
+                }
+                saveCart();
+                qtySpan.innerText = '1'; // Reset
+                showCustomAlert("Produk berhasil ditambahkan ke keranjang.", "Berhasil", "success");
+            });
+        };
+
+        const buyNow = (productId) => {
+            requireAuth(() => {
+                const qtySpan = document.getElementById(`qty-${productId}`);
+                const qty = parseInt(qtySpan.innerText);
+                
+                const existing = cart.find(item => item.productId === productId);
+                if (existing) {
+                    existing.qty += qty;
+                } else {
+                    cart.push({ productId, qty });
+                }
+                saveCart();
+                qtySpan.innerText = '1';
+                navigate('cart');
+            });
+        };
+
+        const updateCartItemQty = (productId, change) => {
+            const item = cart.find(i => i.productId === productId);
+            if(item) {
+                item.qty += change;
+                if(item.qty < 1) item.qty = 1;
+                saveCart();
+                renderCart();
+            }
+        };
+
+        const removeCartItem = (productId) => {
+            cart = cart.filter(i => i.productId !== productId);
+            saveCart();
+            renderCart();
+        };
+
+        const renderCart = () => {
+            const container = document.getElementById('cart-content');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="w-full bg-white p-12 rounded-2xl border border-cream text-center shadow-sm">
+                        <div class="w-24 h-24 bg-background rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fa-solid fa-basket-shopping text-4xl text-lightbrown"></i>
+                        </div>
+                        <h3 class="font-montserrat text-2xl font-bold text-darkbrown mb-3">Keranjang Anda masih kosong.</h3>
+                        <p class="text-accentbrown mb-8">Temukan perabot estetik impian Anda sekarang!</p>
+                        <button onclick="navigate('home'); document.getElementById('produk-section').scrollIntoView();" class="bg-darkbrown text-white px-8 py-3 rounded-full font-bold hover:bg-accentbrown transition shadow-md">Mulai Belanja</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let total = 0;
+            const itemsHtml = cart.map(item => {
+                const p = getProductById(item.productId);
+                const subtotal = p.price * item.qty;
+                total += subtotal;
+                return `
+                    <div class="flex flex-col sm:flex-row items-center gap-6 p-4 border-b border-cream hover:bg-background transition">
+                        <div class="w-24 h-24 bg-white rounded-lg p-2 border border-cream shrink-0">
+                            <img src="${p.img}" class="w-full h-full object-contain product-image">
+                        </div>
+                        <div class="flex-grow text-center sm:text-left">
+                            <h4 class="font-bold text-darkbrown text-lg">${p.name}</h4>
+                            <p class="text-accentbrown">${formatIDR(p.price)}</p>
+                        </div>
+                        <div class="flex items-center border border-cream rounded-lg overflow-hidden bg-white shrink-0">
+                            <button class="w-8 h-8 hover:bg-lightbrown hover:text-white transition" onclick="updateCartItemQty(${p.productId}, -1)"><i class="fa-solid fa-minus text-xs"></i></button>
+                            <span class="w-10 text-center font-medium text-sm">${item.qty}</span>
+                            <button class="w-8 h-8 hover:bg-lightbrown hover:text-white transition" onclick="updateCartItemQty(${p.productId}, 1)"><i class="fa-solid fa-plus text-xs"></i></button>
+                        </div>
+                        <div class="text-right shrink-0 min-w-[120px]">
+                            <p class="font-bold text-darkbrown">${formatIDR(subtotal)}</p>
+                            <button class="text-sm text-red-500 hover:text-red-700 mt-2 transition" onclick="removeCartItem(${p.productId})"><i class="fa-solid fa-trash mr-1"></i> Hapus</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="lg:w-2/3 bg-white rounded-2xl shadow-sm border border-cream overflow-hidden">
+                    <div class="p-6">
+                        ${itemsHtml}
+                    </div>
+                </div>
+                <div class="lg:w-1/3">
+                    <div class="bg-white rounded-2xl shadow-sm border border-cream p-6 sticky top-28">
+                        <h3 class="font-montserrat font-bold text-xl text-darkbrown mb-6 border-b border-cream pb-4">Ringkasan Belanja</h3>
+                        <div class="flex justify-between mb-4 text-accentbrown">
+                            <span>Total Harga (${cart.reduce((s,i)=>s+i.qty,0)} Barang)</span>
+                            <span class="font-medium text-darkbrown">${formatIDR(total)}</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-xl text-darkbrown mt-6 pt-4 border-t border-cream mb-8">
+                            <span>Total Tagihan</span>
+                            <span>${formatIDR(total)}</span>
+                        </div>
+                        <button onclick="navigate('checkout')" class="w-full bg-accentbrown text-white py-3.5 rounded-xl font-bold hover:bg-darkbrown transition shadow-md text-lg">Lanjut ke Pembayaran</button>
+                    </div>
+                </div>
+            `;
+        };
+
+        // --- 7. CHECKOUT SYSTEM ---
+        const renderCheckout = () => {
+            const summaryContainer = document.getElementById('checkout-summary-items');
+            let total = 0;
+            
+            if(cart.length === 0) {
+                navigate('cart');
+                return;
+            }
+
+            summaryContainer.innerHTML = cart.map(item => {
+                const p = getProductById(item.productId);
+                const subtotal = p.price * item.qty;
+                total += subtotal;
+                return `
+                    <div class="flex justify-between text-sm">
+                        <span class="text-darkbrown truncate pr-4">${p.name} <span class="text-accentbrown">x${item.qty}</span></span>
+                        <span class="font-medium shrink-0">${formatIDR(subtotal)}</span>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('checkout-total-price').innerText = formatIDR(total);
+            
+            // Pre-fill name if available
+            if(currentUser) {
+                document.getElementById('checkout-name').value = currentUser.name;
+            }
+        };
+
+        const handleCheckout = (e) => {
+            e.preventDefault();
+            // Validate
+            const name = document.getElementById('checkout-name').value;
+            const address = document.getElementById('checkout-address').value;
+            
+            if(!name || !address) return;
+
+            showCustomAlert(
+                "Terima kasih telah membeli barang di BeliPerabot. Pesanan Anda sedang diproses dan akan segera dikirim. Jangan lupa kembali lagi untuk menemukan perabot estetik lainnya!", 
+                "Pembayaran Berhasil!", 
+                "success", 
+                () => {
+                    // Clear cart
+                    cart = [];
+                    saveCart();
+                    document.getElementById('checkout-form').reset();
+                    navigate('home');
+                }
+            );
+        };
+
+        // --- 8. TESTIMONIAL SLIDER ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.testi-slide');
+        
+        setInterval(() => {
+            slides[currentSlide].classList.remove('opacity-100');
+            slides[currentSlide].classList.add('opacity-0', 'pointer-events-none');
+            
+            currentSlide = (currentSlide + 1) % slides.length;
+            
+            slides[currentSlide].classList.remove('opacity-0', 'pointer-events-none');
+            slides[currentSlide].classList.add('opacity-100');
+        }, 5000);
+
+        // --- 9. INITIALIZATION ---
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProducts(products);
+            updateAuthUI();
+            
+            // Navbar scroll effect
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('navbar');
+                if (window.scrollY > 20) {
+                    nav.classList.add('shadow-md');
+                } else {
+                    nav.classList.remove('shadow-md');
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
